@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Поиск научных публикаций · LitSearch</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f5ef;
+      --card: #fffdf8;
+      --ink: #172f32;
+      --muted: #4a6364;
+      --accent: #00665c;
+      --pale: #dceee7;
+      --line: #cdd9d2;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    .wrap { max-width: 1000px; margin: auto; padding: 0 28px; }
+    header {
+      background: #193937; color: #fffdf8;
+      padding: 30px 0 44px; border-bottom: 4px solid #7bb6a5;
+    }
+    .collection { color: #b8e3d3; font-size: .88rem; font-weight: 650; }
+    h1 {
+      font: 500 clamp(2.15rem, 5.2vw, 3.8rem)/1.07 Georgia, serif;
+      letter-spacing: -.025em; max-width: 780px; margin: 12px 0 10px;
+    }
+    header p { margin: 0; color: #dceae3; }
+    main { padding-top: 26px !important; padding-bottom: 60px !important; }
+    form {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 24px; box-shadow: 0 8px 26px #173a3510;
+    }
+    label { display: block; font-size: .92rem; font-weight: 700; margin-bottom: 6px; }
+    .search-row, .settings, .examples { display: flex; flex-wrap: wrap; gap: 12px; }
+    input, select, button { font: inherit; }
+    input, select {
+      min-height: 44px; border: 1px solid #92aca4; border-radius: 7px;
+      background: white; color: var(--ink); padding: 8px 12px;
+    }
+    input { flex: 1; min-width: 0; min-height: 52px; }
+    button { cursor: pointer; border: 0; border-radius: 7px; }
+    .submit { background: var(--accent); color: white; font-weight: 680; padding: 10px 24px; }
+    .submit:hover { background: #004e46; }
+    .submit:disabled { background: #567671; cursor: wait; }
+    .settings { margin: 18px 0; gap: 16px 21px; }
+    .method { flex: 1; min-width: 236px; }
+    select { width: 100%; }
+    .examples { gap: 7px; }
+    .examples button {
+      color: #18534e; background: var(--pale); padding: 5px 11px;
+      min-height: 34px; font-size: .88rem;
+    }
+    .examples button:hover { background: #c9e6db; }
+    :focus-visible { outline: 3px solid #ae631e; outline-offset: 3px; }
+    .status { color: var(--muted); margin: 24px 2px 12px; font-weight: 600; min-height: 24px; }
+    .status.error { color: #a22d1e; }
+    ol { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: grid; grid-template-columns: 35px minmax(0, 1fr);
+      gap: 10px; background: var(--card); padding: 19px 23px;
+      border: 1px solid var(--line); border-radius: 9px; margin-bottom: 10px;
+    }
+    .rank { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 750; padding-top: 3px; }
+    h2 { font: 600 1.28rem/1.35 Georgia, serif; margin: 0; overflow-wrap: anywhere; }
+    .metadata { color: var(--muted); font-size: .9rem; margin: 7px 0 10px; overflow-wrap: anywhere; }
+    .keywords { font-size: .88rem; color: #345b54; margin: 0 0 10px; overflow-wrap: anywhere; }
+    details summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+    details p { margin: 9px 0 0; overflow-wrap: anywhere; }
+    .scores { font-size: .89rem; color: var(--muted); }
+    @media (max-width: 560px) {
+      .wrap { padding-inline: 16px; }
+      header { padding-block: 22px 28px; }
+      form { padding: 15px; }
+      .search-row { display: grid; }
+      .settings { gap: 12px; }
+      .method { min-width: min(100%, 236px); }
+      li { padding: 14px; grid-template-columns: 25px minmax(0, 1fr); gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="collection">LitSearch · 2 500 публикаций</div>
+      <h1>Поиск научных публикаций</h1>
+      <p>Машинное обучение, языковые модели и компьютерное зрение</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <form id="search-form">
+      <label for="query">Введите запрос на английском</label>
+      <div class="search-row">
+        <input id="query" type="search" name="q" required maxlength="500" autocomplete="off"
+               value="retrieval augmented generation for language models">
+        <button class="submit" type="submit">Найти</button>
+      </div>
+      <div class="settings">
+        <div class="method">
+          <label for="method">Метод ранжирования</label>
+          <select id="method" name="method">
+            <option value="Гибрид">Гибрид · смысл и тематика</option>
+            <option value="LSA">LSA · смысловая близость</option>
+            <option value="BM25">BM25 · ключевые слова</option>
+          </select>
+        </div>
+        <div>
+          <label for="limit">Не более</label>
+          <select id="limit" name="limit">
+            <option value="5">5 публикаций</option>
+            <option value="10">10 публикаций</option>
+            <option value="20">20 публикаций</option>
+          </select>
+        </div>
+      </div>
+      <div class="examples" aria-label="Примеры запросов">
+        <button type="button" data-query="retrieval augmented generation for language models">Поиск для языковых моделей</button>
+        <button type="button" data-query="diffusion models for text to image generation">Генерация изображений</button>
+        <button type="button" data-query="knowledge distillation for model compression">Сжатие моделей</button>
+      </div>
+    </form>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <ol id="results" aria-label="Результаты поиска"></ol>
+  </main>
+  <script>
+    const form = document.querySelector('#search-form');
+    const query = document.querySelector('#query');
+    const method = document.querySelector('#method');
+    const limit = document.querySelector('#limit');
+    const submit = form.querySelector('.submit');
+    const status = document.querySelector('#status');
+    const results = document.querySelector('#results');
+    const scoreFormat = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 3, maximumFractionDigits: 3});
+    let activeRequest;
+
+    function element(tag, value, className = '') {
+      const node = document.createElement(tag);
+      node.textContent = value;
+      node.className = className;
+      return node;
+    }
+
+    function publication(hit, index) {
+      const item = document.createElement('li');
+      const content = document.createElement('div');
+      const details = document.createElement('details');
+      const metadata = [`№ ${hit.id}`, hit.category, `Балл ${scoreFormat.format(hit.score)}`];
+      content.append(element('h2', hit.title || `Публикация № ${hit.id}`),
+                     element('p', metadata.join(' · '), 'metadata'));
+      if (hit.keywords.length) {
+        content.append(element('p', hit.keywords.join(', '), 'keywords'));
+      }
+      details.append(
+        element('summary', 'Аннотация и сведения'),
+        element('p', hit.abstract || 'В коллекции отсутствует отдельная аннотация.'),
+        element('p', `Смысловая близость ${scoreFormat.format(hit.semantic)} · тематическая близость ${scoreFormat.format(hit.topic)}`, 'scores')
+      );
+      content.append(details);
+      item.append(element('span', String(index + 1), 'rank'), content);
+      return item;
+    }
+
+    async function runSearch() {
+      activeRequest?.abort();
+      const request = new AbortController();
+      activeRequest = request;
+      const text = query.value.trim();
+      const selectedMethod = method.value;
+      results.replaceChildren();
+      status.classList.remove('error');
+      if (!text) {
+        status.textContent = 'Введите запрос на английском.';
+        query.focus();
+        submit.disabled = false;
+        return;
+      }
+      submit.disabled = true;
+      status.textContent = 'Поиск публикаций…';
+      const params = new URLSearchParams({q: text, method: selectedMethod, limit: limit.value});
+      try {
+        const response = await fetch('/api/search?' + params, {signal: request.signal});
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Ошибка поиска.');
+        if (request !== activeRequest) return;
+        const hits = payload.hits;
+        status.textContent = hits.length
+          ? `${selectedMethod} · в выдаче ${hits.length} · «${text}»`
+          : 'Публикации не найдены. Попробуйте другие английские термины.';
+        results.append(...hits.map(publication));
+      } catch (error) {
+        if (request !== activeRequest || error.name === 'AbortError') return;
+        status.classList.add('error');
+        status.textContent = error instanceof TypeError
+          ? 'Нет связи с сервером поиска. Проверьте запуск app.py.'
+          : error.message;
+      } finally {
+        if (request === activeRequest) submit.disabled = false;
+      }
+    }
+
+    form.addEventListener('submit', event => { event.preventDefault(); runSearch(); });
+    method.addEventListener('change', runSearch);
+    limit.addEventListener('change', runSearch);
+    form.querySelectorAll('[data-query]').forEach(button => {
+      button.addEventListener('click', () => { query.value = button.dataset.query; runSearch(); });
+    });
+    runSearch();
+  </script>
+</body>
+</html>
